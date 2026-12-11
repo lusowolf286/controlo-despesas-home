@@ -5,7 +5,6 @@ Uso:  DASH_PW=<palavra-passe> python3 tools/update.py caminho/para/home.xlsx
 Saídas:
   build/page.html    página em claro (para publicar no artifact do Claude; NÃO fazer commit)
   public/index.html  página cifrada (AES-256-GCM, PBKDF2-SHA256) servida pelo Vercel
-  public/widget.json resumo cifrado (mesma palavra-passe) lido pelo widget do iPhone
 """
 import os,sys,json,base64,collections,datetime,zoneinfo,warnings
 import openpyxl
@@ -87,14 +86,4 @@ assert lock.count('/*PAYLOAD*/')==1
 os.makedirs(os.path.join(ROOT,'public'),exist_ok=True)
 open(os.path.join(ROOT,'public','index.html'),'w',encoding='utf-8').write(lock.replace('/*PAYLOAD*/',payload))
 paid=sum(r[8] for r in R if r[10])
-# widget do iPhone (widget/despesas-home.js): resumo pequeno, cifrado com a mesma palavra-passe
-pend=collections.defaultdict(float)
-for r in R:
-    if not r[10]: pend[(r[9],r[3])]+=r[8]
-resumo={'asof':asof,'n':len(R),'tot':round(tot,2),'pago':round(paid,2),'porPagar':round(tot-paid,2),
-        'pend':[[d,e,round(t,2)] for (d,e),t in sorted(pend.items(),key=lambda x:(x[0][0],-x[1]))]}
-salt,iv=os.urandom(16),os.urandom(12)
-key=PBKDF2HMAC(hashes.SHA256(),32,salt,IT).derive(pw.encode())
-open(os.path.join(ROOT,'public','widget.json'),'w',encoding='utf-8').write(json.dumps(
-    {'s':b(salt),'i':b(iv),'c':b(AESGCM(key).encrypt(iv,json.dumps(resumo,ensure_ascii=False).encode(),None)),'n':IT}))
 print(json.dumps({'asof':asof,'lancamentos':len(R),'investimento':round(tot,2),'pago':round(paid,2),'por_pagar':round(tot-paid,2),'emprestimos':emp,'sem_valor':skipped,'divergencias_total':difs},ensure_ascii=False))
