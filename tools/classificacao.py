@@ -43,6 +43,7 @@ DESC = {
     'canalizações': 'Redes de águas e esgotos',
     'carpintaria': 'Cobertura – Mão de obra',
     'cimento': 'Materiais – Cimento',
+    'alvenarias - cimento': 'Materiais – Cimento',
     'cofragem': 'Estrutura – Cofragem',
     'etics': 'Revestimentos – ETICS',
     'eletricidade': 'Instalações elétricas',
