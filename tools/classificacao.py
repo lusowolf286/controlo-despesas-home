@@ -51,6 +51,8 @@ DESC = {
     'impermebialização': 'Impermeabilizações',
     'impermeabilização': 'Impermeabilizações',
     'manilhas': 'Redes de águas e esgotos – Drenagem',
+    'esgotos': 'Redes de águas e esgotos – Drenagem',
+    'águas e esgotos': 'Redes de águas e esgotos – Drenagem',
     'materiais': 'Materiais – Diversos',
     'mão de obra': 'Mão de obra',
     'reboco': 'Revestimentos – Reboco',
