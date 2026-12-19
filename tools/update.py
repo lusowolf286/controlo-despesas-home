@@ -76,7 +76,7 @@ js=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c
 page=tpl.replace('/*DATA*/',js)
 os.makedirs(os.path.join(ROOT,'build'),exist_ok=True)
 open(os.path.join(ROOT,'build','page.html'),'w',encoding='utf-8').write(page)
-full='<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#191c20"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Despesas HOME"><style>html{color-scheme:dark}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'+page+'</body></html>'
+full='<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#C3D8DC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F2E36" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Despesas HOME"><style>html{color-scheme:light dark}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'+page+'</body></html>'
 IT=600000; salt,iv=os.urandom(16),os.urandom(12)
 key=PBKDF2HMAC(hashes.SHA256(),32,salt,IT).derive(pw.encode())
 b=lambda x:base64.b64encode(x).decode()
