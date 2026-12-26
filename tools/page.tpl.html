@@ -160,6 +160,12 @@ body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.5 var(--font);
 .facts b{font-size:18px;font-weight:600}
 .facts small{color:var(--muted);font-size:12px}
 .m2 b{font-size:24px}
+.facts.m2{grid-template-columns:repeat(5,minmax(0,1fr))}
+.m2 .bank{border-style:dashed}
+.m2 .cmp{font-weight:600}
+.m2 small{font-variant-numeric:tabular-nums}
+@media (max-width:1280px){.facts.m2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1024px){.facts.m2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .m2 em{font-style:normal;color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}
 /* tabelas */
 .scroll{overflow-x:auto;min-width:0}
@@ -434,12 +440,20 @@ function bars(el,key,keep,withIc){
 
 // ---------- custo por m² (global, sem filtros): áreas do quadro síntese do projeto de arquitetura
 const AREA={impl:180.32,abc:256.04};
+// avaliação bancária NBdA (relatório RAI_001925000021414.000001.2025, 06/05/2025): habitação 125,96 + garagem 54,36 = 180,32 m²
+const BANK={constr:315852.32,total:357612.32};
+// cor pela razão efetivo/avaliação: verde abaixo, âmbar perto de 100 %, vermelho acima
+function ratioColor(r){const h=r<=0.6?140:r<=1?140-90*(r-0.6)/0.4:r>=1.3?0:50-50*(r-1)/0.3;
+  const dark=document.documentElement.getAttribute('data-theme')?document.documentElement.getAttribute('data-theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  return dark?`hsl(${h.toFixed(0)} 85% 76%)`:`hsl(${h.toFixed(0)} 85% 20%)`}
 function drawM2(){
   const t=k=>sum(ALL,x=>k.includes(x.s)?x.t:0);
-  const L=[['Tosco',['Tosco']],['Acabamentos',['Acabamentos']],['Tosco + acabamentos',['Tosco','Acabamentos']],['Total',['Tosco','Acabamentos','Projeto']]];
-  const m2=v=>eur(v/AREA.impl,0)+'/m²';
-  $('m2').innerHTML=L.map(([l,k])=>{const v=t(k);return `<div><span>${l}</span><b class="num">${m2(v)}</b><em>${eur(v,0)}</em><small class="num">${eur(v/AREA.abc,0)}/m² de área bruta de construção</small></div>`}).join('');
-  $('sM2').textContent='Investimento lançado (pago e por pagar) a dividir pela área de implantação de '+AREA.impl.toLocaleString('pt-PT')+' m² (projeto de arquitetura, quadro síntese de áreas). Total inclui terreno e projeto. Sem filtros.';
+  const bC=BANK.constr/AREA.impl,bT=BANK.total/AREA.impl;
+  const L=[['Tosco',['Tosco'],bC],['Acabamentos',['Acabamentos'],bC],['Tosco + acabamentos',['Tosco','Acabamentos'],bC],['Total',['Tosco','Acabamentos','Projeto'],bT]];
+  const m2=v=>eur(v,0)+'/m²';
+  $('m2').innerHTML=L.map(([l,k,ref])=>{const v=t(k),u=v/AREA.impl,r=u/ref;return `<div><span>${l}</span><b class="num" style="color:${ratioColor(r)}">${m2(u)}</b><em>${eur(v,0)}</em><small><span class="cmp" style="color:${ratioColor(r)}">${pct(u,ref)}</span> da avaliação (${m2(ref)}) · ${m2(v/AREA.abc)} de área bruta</small></div>`}).join('')+
+    `<div class="bank"><span>Avaliação bancária</span><b class="num">${m2(bT)}</b><em>${eur(BANK.total,0)} após conclusão</em><small>Construção ${m2(bC)} (${eur(BANK.constr,0)}). Novo Banco dos Açores, 06/05/2025</small></div>`;
+  $('sM2').textContent='Investimento lançado (pago e por pagar) a dividir pela área de implantação de '+AREA.impl.toLocaleString('pt-PT')+' m² (a mesma área da avaliação bancária). Tosco e acabamentos comparam com o valor de construção da avaliação; o total, com terreno e projeto, compara com o valor após conclusão. Verde abaixo da avaliação, vermelho acima. Sem filtros.';
 }
 
 // ---------- financiamento (global)
@@ -550,6 +564,6 @@ if(!window.Chart)document.querySelectorAll('.cv,.donut').forEach(e=>e.insertAdja
   b.addEventListener('click',()=>{const n=isDark()?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('cdh_theme',n)}catch(e){}sync()});
   mq.addEventListener('change',sync);sync()})();
 // redesenhar os gráficos quando o tema muda
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>window.Chart&&drawCharts());
-new MutationObserver(()=>window.Chart&&drawCharts()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawM2();window.Chart&&drawCharts()});
+new MutationObserver(()=>{drawM2();window.Chart&&drawCharts()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 </script>
