@@ -11,7 +11,7 @@ import re, unicodedata
 
 # Descrições novas (classificação atual). Uma descrição nesta lista nunca é alterada.
 NOVAS = [
-    'Mão de obra', 'Diversos',
+    'Mão de obra – Alvenaria', 'Mão de obra – Pintura', 'Diversos',
     'Cobertura – Estrutura de madeira', 'Cobertura – Revestimento (telha)',
     'Cobertura – Acessórios e remates', 'Cobertura – Mão de obra',
     'Movimento de terras – Escavação', 'Movimento de terras – Aterro e enrocamento',
@@ -26,6 +26,7 @@ NOVAS = [
     'Projetos – Arquitetura e especialidades', 'Projetos – Levantamento topográfico',
     'Direção técnica de obra', 'Licenciamento – Taxas e certidões',
     'Segurança e saúde (PSS) e gestão de resíduos',
+    'Pinturas – Primário',
     'Ligações às redes – Água', 'Ligações às redes – Eletricidade',
     'Financiamento – Vistoria bancária',
 ]
@@ -55,7 +56,12 @@ DESC = {
     'esgotos': 'Redes de águas e esgotos – Drenagem',
     'águas e esgotos': 'Redes de águas e esgotos – Drenagem',
     'materiais': 'Materiais – Diversos',
-    'mão de obra': 'Mão de obra',
+    'mão de obra - alvenaria': 'Mão de obra – Alvenaria',
+    'mão de obra - alvernaria': 'Mão de obra – Alvenaria',
+    'mão de obra – alvernaria': 'Mão de obra – Alvenaria',
+    'mão de obra - pintura': 'Mão de obra – Pintura',
+    'pinturas - primário': 'Pinturas – Primário',
+    'pintura - primário': 'Pinturas – Primário',
     'reboco': 'Revestimentos – Reboco',
     'segurança': 'Estaleiro – Segurança',
     'soleiras': 'Cantarias – Soleiras e peitoris',
@@ -101,9 +107,11 @@ ENT.update({chave(k): v for k, v in {
     'Marques Britas': 'Marques Britas, S.A.',
     'Kaspar': 'Kaspar, Lda.', 'Serralharia Outeiro': 'Serralharia Outeiro, Lda.',
     'Vieiras': 'Vieiras, Lda.',
+    'Hélder': 'Hélder Silva',
 }.items()})
 
-MAO_DE_OBRA = {chave('Hélder Silva')}  # quem fatura mão de obra
+MAO_DE_OBRA = {chave('Hélder Silva')}  # quem fatura mão de obra (alvenaria, estrutura, cobertura)
+PINTORES = {chave('Mário Mendonça')}  # quem fatura mão de obra de pintura (desde 26/12/2026)
 
 def entidade(nome, conhecidas=()):
     """Nome uniformizado; também acerta maiúsculas/minúsculas contra entidades já na folha."""
@@ -127,6 +135,10 @@ def descricao(folha, ent, desc, total=0):
         if abs(total or 0) >= 2000:  # as faturas grandes de cobertura foram a telha
             return 'Cobertura – Revestimento (telha)', 'valor elevado: classificada como telha; confirmar'
         return 'Cobertura – Acessórios e remates', None
+    if k == 'mão de obra':  # separada em 26/12/2026: Hélder = alvenaria; pintores = pintura
+        if mo: return 'Mão de obra – Alvenaria', None
+        if chave(ent) in PINTORES: return 'Mão de obra – Pintura', None
+        return s, 'mão de obra sem tipo: indicar se é alvenaria ou pintura'
     if k == 'madeira':
         return ('Cobertura – Mão de obra' if mo else 'Estrutura – Cofragem'), None
     if k == 'topografia':
