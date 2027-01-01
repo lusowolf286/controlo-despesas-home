@@ -26,7 +26,11 @@ NOVAS = [
     'Projetos – Arquitetura e especialidades', 'Projetos – Levantamento topográfico',
     'Direção técnica de obra', 'Licenciamento – Taxas e certidões',
     'Segurança e saúde (PSS) e gestão de resíduos',
-    'Pinturas – Primário',
+    'Pinturas – Primário', 'Pinturas – Barramento', 'Pinturas – Acabamento',
+    # acabamentos (01/01/2027)
+    'Carpintarias – Interiores', 'Eletrodomésticos', 'HVAC', 'VMC', 'Zona Pedonal', 'Portões Pedonais',
+    'Pavimentos – Vinílico e rodapé', 'Revestimentos – Cerâmico I.S.', 'Revestimentos – Cimento-cola',
+    'Louças sanitárias', 'Torneiras e coluna de duche', 'Duche – Base e divisória', 'Móvel e espelho WC',
     'Ligações às redes – Água', 'Ligações às redes – Eletricidade',
     'Financiamento – Vistoria bancária',
 ]
@@ -42,7 +46,6 @@ DESC = {
     'brita': 'Materiais – Brita',
     'caixilharias': 'Caixilharias exteriores',
     'canalizações': 'Redes de águas e esgotos',
-    'carpintaria': 'Cobertura – Mão de obra',
     'cimento': 'Materiais – Cimento',
     'alvenarias - cimento': 'Materiais – Cimento',
     'cofragem': 'Estrutura – Cofragem',
@@ -62,6 +65,10 @@ DESC = {
     'mão de obra - pintura': 'Mão de obra – Pintura',
     'pinturas - primário': 'Pinturas – Primário',
     'pintura - primário': 'Pinturas – Primário',
+    'pinturas - barramento': 'Pinturas – Barramento',
+    'pintura - barramento': 'Pinturas – Barramento',
+    'pinturas - acabamento': 'Pinturas – Acabamento',
+    'pintura - acabamento': 'Pinturas – Acabamento',
     'reboco': 'Revestimentos – Reboco',
     'segurança': 'Estaleiro – Segurança',
     'soleiras': 'Cantarias – Soleiras e peitoris',
@@ -103,6 +110,7 @@ ENT.update({chave(k): v for k, v in {
     'Albano Vieira': 'Albano Vieira, Lda.',
     'CMNordeste': 'Câmara Municipal do Nordeste', 'CM Nordeste': 'Câmara Municipal do Nordeste',
     'Electorequetim': 'Electrorequetim',
+    'MBrum': 'Mariano Brum Gouveia, Lda.',
     'MBrum Gouveia': 'Mariano Brum Gouveia, Lda.', 'Mariano Brum Gouveia': 'Mariano Brum Gouveia, Lda.',
     'Marques Britas': 'Marques Britas, S.A.',
     'Kaspar': 'Kaspar, Lda.', 'Serralharia Outeiro': 'Serralharia Outeiro, Lda.',
@@ -141,6 +149,8 @@ def descricao(folha, ent, desc, total=0):
         return s, 'mão de obra sem tipo: indicar se é alvenaria ou pintura'
     if k == 'madeira':
         return ('Cobertura – Mão de obra' if mo else 'Estrutura – Cofragem'), None
+    if k == 'carpintaria':  # no Tosco é a da cobertura; nos Acabamentos é a interior (01/01/2027)
+        return ('Carpintarias – Interiores' if folha == 'Acabamentos' else 'Cobertura – Mão de obra'), None
     if k == 'topografia':
         return ('Projetos – Levantamento topográfico' if folha == 'Projeto' else 'Estaleiro – Implantação topográfica'), None
     if k in DESC: return DESC[k], None
